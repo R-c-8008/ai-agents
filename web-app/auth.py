@@ -3,19 +3,28 @@ import bcrypt
 import jwt
 import datetime
 from functools import wraps
-from flask import request, jsonify, g
+from flask import request, jsonify, g, current_app
 import re
 import os
+from pathlib import Path
 
 # Configuration
 SECRET_KEY = os.environ.get('SECRET_KEY', 'your-secret-key-change-in-production')
-DATABASE = 'users.db'
+DATABASE = os.environ.get('DATABASE_PATH', str(Path(__file__).with_name('users.db')))
 TOKEN_EXPIRATION_HOURS = 24
+
+
+def get_database_path():
+    try:
+        return current_app.config.get('DATABASE_PATH', DATABASE)
+    except RuntimeError:
+        return DATABASE
+
 
 # Database initialization
 def init_db():
     """Initialize the user database."""
-    conn = sqlite3.connect(DATABASE)
+    conn = sqlite3.connect(get_database_path())
     cursor = conn.cursor()
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
@@ -44,7 +53,7 @@ def init_db():
 def get_db():
     """Get database connection."""
     if 'db' not in g:
-        g.db = sqlite3.connect(DATABASE)
+        g.db = sqlite3.connect(get_database_path())
         g.db.row_factory = sqlite3.Row
     return g.db
 
@@ -418,7 +427,7 @@ def authenticate_user(username, password):
     # For session-based auth, we just validate credentials
     # Session will be managed by Flask's session object in api.py
     try:
-        conn = sqlite3.connect(DATABASE)
+        conn = sqlite3.connect(get_database_path())
         cursor = conn.cursor()
         cursor.execute(
             'SELECT id, username, password_hash FROM users WHERE username = ? OR email = ?',

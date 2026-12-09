@@ -1,761 +1,197 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Security Monitor Agent</title>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-        }
-        
-        /* Login Page Styles */
-        #login-page {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .login-container {
-            background: white;
-            padding: 40px;
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 400px;
-        }
-        
-        .login-container h2 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 30px;
-            font-size: 28px;
-        }
-        
-        .input-group {
-            margin-bottom: 20px;
-        }
-        
-        .input-group input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-        
-        .input-group input:focus {
-            outline: none;
-            border-color: #667eea;
-        }
-        
-        .login-btn, .google-btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-            margin-bottom: 12px;
-        }
-        
-        .login-btn {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-        
-        .google-btn {
-            background: #4285f4;
-            color: white;
-        }
-        
-        .login-btn:hover, .google-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-        }
-        
-        /* Dashboard Layout */
-        .dashboard {
-            display: none;
-            min-height: 100vh;
-        }
-        
-        .dashboard-wrapper {
-            display: flex;
-        }
-        
-        /* Sidebar Styles */
-        .sidebar {
-            width: 250px;
-            background: #2d3748;
-            min-height: 100vh;
-            padding: 20px;
-            position: fixed;
-            left: 0;
-            top: 0;
-        }
-        
-        .sidebar h2 {
-            color: white;
-            margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #667eea;
-        }
-        
-        .sidebar nav a {
-            display: block;
-            padding: 12px 16px;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            transition: all 0.3s;
-        }
-        
-        .sidebar nav a:hover,
-        .sidebar nav a.active {
-            background: #667eea;
-            transform: translateX(5px);
-        }
-        
-        /* Main Content Area */
-        .main-content {
-            margin-left: 250px;
-            padding: 20px;
-            width: calc(100% - 250px);
-        }
-        
-        /* Top Bar */
-        .top-bar {
-            background: linear-gradient(135deg, #5e72e4, #825ee4);
-            padding: 20px 30px;
-            border-radius: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            color: white;
-        }
-        
-        .top-bar h1 {
-            font-size: 24px;
-        }
-        
-        .profile-btn {
-            background: white;
-            color: #5e72e4;
-            padding: 10px 24px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .profile-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-        }
-        
-        /* Section Styles */
-        section {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-        }
-        
-        section h2 {
-            color: #2d3748;
-            margin-bottom: 20px;
-            font-size: 22px;
-        }
-        
-        /* Connected Cameras Grid */
-        .cameras-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-        
-        .camera-card {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 12px;
-            border: 2px solid #e0e0e0;
-            transition: all 0.3s;
-        }
-        
-        .camera-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-            border-color: #667eea;
-        }
-        
-        .camera-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        
-        .camera-header h3 {
-            color: #333;
-            font-size: 18px;
-        }
-        
-        .delete-btn {
-            background: #f56565;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.3s;
-        }
-        
-        .delete-btn:hover {
-            background: #e53e3e;
-            transform: scale(1.05);
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home Camera Monitor</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f3f5fa;
+    }
 
-                /* Connect New Cam Button */
-                .connect-new-cam-btn {
-                                background: linear-gradient(135deg, #667eea, #764ba2);
-                                color: white;
-                                padding: 12px 24px;
-                                border: none;
-                                border-radius: 8px;
-                                font-weight: 600;
-                                cursor: pointer;
-                                margin-bottom: 20px;
-                                transition: all 0.3s;
-                            }
-
-                .connect-new-cam-btn:hover {
-                                transform: translateY(-2px);
-                                box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-                            }
-
-                /* Connect Menu */
-                .connect-menu {
-                                display: none;
-                                background: white;
-                                border: 2px solid #667eea;
-                                border-radius: 8px;
-                                padding: 10px;
-                                margin-bottom: 20px;
-                                gap: 10px;
-                                flex-direction: column;
-                            }
-
-                .connect-menu.show {
-                                display: flex;
-                            }
-
-                .connect-option {
-                                background: #f8f9fa;
-                                color: #333;
-                                padding: 10px 20px;
-                                border: 2px solid #e0e0e0;
-                                border-radius: 6px;
-                                cursor: pointer;
-                                transition: all 0.3s;
-                                font-weight: 500;
-                            }
-
-                .connect-option:hover {
-                                background: #667eea;
-                                color: white;
-                                border-color: #667eea;
-                            }
-        
-        .camera-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-        }
-        
-        .start-btn, .stop-btn {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .start-btn {
-            background: #48bb78;
-            color: white;
-        }
-        
-        .stop-btn {
-            background: #fc8181;
-            color: white;
-        }
-        
-        .start-btn:hover {
-            background: #38a169;
-        }
-        
-        .stop-btn:hover {
-            background: #f56565;
-        }
-        
-        /* Alert History Table */
-        .filters {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-        
-        .filters input[type="date"] {
-            padding: 10px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 14px;
-        }
-        
-        .export-btn {
-            background: #667eea;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        
-        .export-btn:hover {
-            background: #5568d3;
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-        
-        table thead {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-        
-        table th, table td {
-            padding: 14px;
-            text-align: left;
-        }
-        
-        table tbody tr {
-            border-bottom: 1px solid #e0e0e0;
-        }
-        
-        table tbody tr:hover {
-            background: #f8f9fa;
-        }
-        
-        .severity-badge {
-            padding: 4px 12px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-        
-        .severity-critical {
-            background: #fc8181;
-            color: white;
-        }
-        
-        .severity-high {
-            background: #f6ad55;
-            color: white;
-        }
-        
-        .severity-medium {
-            background: #f6e05e;
-            color: #333;
-        }
-        
-        .severity-low {
-            background: #68d391;
-            color: white;
-        }
-        
-        .status-active {
-            color: #48bb78;
-            font-weight: 600;
-        }
-        
-        .status-resolved {
-            color: #4299e1;
-            font-weight: 600;
-        }
-        
-        /* Profile Page */
-        #profile-section {
-            display: none;
-        }
-        
-        .profile-content {
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        
-        .profile-content h3 {
-            color: #2d3748;
-            margin-top: 30px;
-            margin-bottom: 15px;
-        }
-        
-        .profile-content input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            font-size: 14px;
-        }
-        
-        .save-profile-btn, .back-btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-right: 10px;
-            transition: all 0.3s;
-        }
-        
-        .save-profile-btn {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-        
-        .back-btn {
-            background: #e0e0e0;
-            color: #333;
-        }
-        
-        .save-profile-btn:hover, .back-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-        
-        /* Alert History Section */
-        #alert-history-section {
-            display: none;
-        }
-    </style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      background: #4559d8;
+      color: white;
+      cursor: pointer;
+      font-weight: 650;
+    }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    button.secondary { background: #e7eaf3; color: #26314a; }
+    button.danger { background: #b83245; }
+    input, select {
+      width: 100%;
+      border: 1px solid #cbd2e1;
+      border-radius: 8px;
+      padding: 11px 12px;
+      margin: 6px 0 14px;
+    }
+    label { display: block; font-weight: 600; }
+    .page { width: min(1050px, calc(100% - 32px)); margin: 32px auto; }
+    .panel {
+      background: white;
+      border: 1px solid #e1e5ef;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 26px #1a2a4a0d;
+    }
+    .auth-panel { width: min(420px, 100%); margin: 8vh auto; }
+    h1, h2, p { margin-top: 0; }
+    h1 { font-size: 1.7rem; }
+    h2 { font-size: 1.2rem; }
+    .muted { color: #65708a; }
+    .error { min-height: 1.5em; color: #b42335; }
+    .header, .actions, .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header { margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .8fr); gap: 18px; }
+    .camera-frame {
+      width: 100%;
+      min-height: 180px;
+      max-height: 480px;
+      background: #111827;
+      border-radius: 10px;
+      object-fit: contain;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 7px;
+      background: #9aa3b5;
+    }
+    .status-dot.active { background: #20a36a; }
+    .notice { padding: 12px; border-radius: 8px; background: #f1f3fa; line-height: 1.5; }
+    .detection-toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .detection-toggle[aria-pressed="false"] { background: #e7eaf3; color: #26314a; }
+    .camera-item { border-top: 1px solid #e7eaf1; padding: 12px 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px 9px; text-align: left; border-bottom: 1px solid #e7eaf1; }
+    th { color: #59647a; font-size: .85rem; }
+    .badge { display: inline-block; border-radius: 99px; padding: 3px 9px; background: #edf0f7; }
+    .badge.low { color: #7a5a00; background: #fff3cd; }
+    .badge.medium { color: #9a4f00; background: #ffead5; }
+    .badge.high, .badge.critical { color: #a32132; background: #fde1e5; }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      .header { align-items: flex-start; }
+      .panel { padding: 18px; }
+    }
+  </style>
 </head>
 <body>
-    <!-- Login Page -->
-    <div id="login-page">
-        <div class="login-container">
-            <h2>login</h2>
-            <div class="input-group">
-                <input type="text" id="username" placeholder="username">
-            </div>
-            <div class="input-group">
-                <input type="password" id="password" placeholder="password">
-            </div>
-            <button class="login-btn" onclick="login()">Login</button>
-            <button class="google-btn" onclick="loginWithGoogle()">login with google</button>
+  <main class="page">
+    <section class="panel auth-panel" id="auth-view">
+      <h1>Home Camera Monitor</h1>
+      <p class="muted">Sign in to monitor a camera connected to this browser.</p>
+      <form id="login-form">
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" autocomplete="username" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        <p class="error" id="login-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit">Sign in</button>
+          <button type="button" class="secondary" id="show-register">Create account</button>
         </div>
-    </div>
-
-    <!-- Dashboard -->
-    <div class="dashboard" id="dashboard">
-        <div class="dashboard-wrapper">
-            <!-- Sidebar -->
-            <div class="sidebar">
-                <h2>Settings</h2>
-                <nav>
-                    <a href="#" class="active" onclick="showSection('connected-cams')">Connected Cams</a>
-                    <a href="#" onclick="showSection('alert-history')">Alert History
-</a>
-                    <a href="#" onclick="toggleNotifications()">Notifications - Enable</a>
-                    <a href="#" onclick="toggleTheme()">Theme - Dark Mod</a>
-                    <a href="#" onclick="showScanInterval()">Scan Interval - 5 mins</a>
-                </nav>
-            </div>
-
-            <!-- Main Content -->
-            <div class="main-content">
-                <div class="top-bar">
-                    <h1>Connected Cams</h1>
-                    <button class="profile-btn" onclick="showProfile()">profile</button>
-                </div>
-
-                <!-- Connected Cameras Section -->
-                <section id="connected-cams-section">
-                    <h2>Connected Cameras</h2>
-                                    <button class="connect-new-cam-btn" onclick="toggleConnectMenu()">connect new cam</button>
-                                    <div class="connect-menu" id="connect-menu">
-                                                            <button class="connect-option" onclick="connectWithWiFi()">With WiFi</button>
-                                                            <button class="connect-option" onclick="connectWithBluetooth()">With Bluetooth</button>
-                                                            <button class="connect-option" onclick="connectWithApp()">Connect with Cam App</button>
-                                                        </div>
-                    <div class="cameras-grid">
-                        <!-- Camera 1 -->
-                        <div class="camera-card">
-                            <div class="camera-header">
-                                <h3>cam 1</h3>
-                                <button class="delete-btn" onclick="deleteCamera(this)">delete</button>
-                            </div>
-                            <div class="camera-actions">
-                                <button class="start-btn" onclick="startMonitoring(this)">Start Monitoring</button>
-                                <button class="stop-btn" onclick="stopMonitoring(this)">Stop Monitoring</button>
-                            </div>
-                        </div>
-
-                        <!-- Camera 2 -->
-                        <div class="camera-card">
-                            <div class="camera-header">
-                                <h3>cam 2</h3>
-                                <button class="delete-btn" onclick="deleteCamera(this)">delete</button>
-                            </div>
-                            <div class="camera-actions">
-                                <button class="start-btn" onclick="startMonitoring(this)">Start Monitoring</button>
-                                <button class="stop-btn" onclick="stopMonitoring(this)">Stop Monitoring</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Alert History Section -->
-                <section id="alert-history-section">
-                    <h2>Alert History</h2>
-                    <div class="filters">
-                        <input type="date" id="start-date" placeholder="dd-mm-yyyy">
-                        <span>to</span>
-                        <input type="date" id="end-date" placeholder="dd-mm-yyyy">
-                        <button class="export-btn" onclick="exportHistory()">Export</button>
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Time</th>
-                                <th>Type</th>
-                                <th>SeverityZone</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>20:02</td>
-                                <td>Intrusion</td>
-                                <td><span class="severity-badge severity-critical">Critical</span></td>
-                                <td>Zone 1</td>
-                                <td class="status-active">Active</td>
-                                <td>
-                                    <button onclick="viewAlert(this)">View</button>
-                                    <button onclick="clearAlert(this)">Clear</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>20:01</td>
-                                <td>Object Left</td>
-                                <td><span class="severity-badge severity-high">High</span></td>
-                                <td>Zone 3</td>
-                                <td class="status-resolved">Resolved</td>
-                                <td>
-                                    <button onclick="viewAlert(this)">View</button>
-                                    <button onclick="clearAlert(this)">Clear</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>19:58</td>
-                                <td>Tampering</td>
-                                <td><span class="severity-badge severity-medium">Medium</span></td>
-                                <td>Zone 4</td>
-                                <td class="status-active">Active</td>
-                                <td>
-                                    <button onclick="viewAlert(this)">View</button>
-                                    <button onclick="clearAlert(this)">Clear</button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>19:55</td>
-                                <td>Noise</td>
-                                <td><span class="severity-badge severity-low">Low</span></td>
-                                <td>Zone 2</td>
-                                <td class="status-active">Active</td>
-                                <td>
-                                    <button onclick="viewAlert(this)">View</button>
-                                    <button onclick="clearAlert(this)">Clear</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </section>
-
-                <!-- Profile Section -->
-                <section id="profile-section">
-                    <h2>Profile Details</h2>
-                    <div class="profile-content">
-                        <h3>Profile Details</h3>
-                        <input type="text" placeholder="Name" value="Admin User">
-                        <input type="email" placeholder="Email" value="admin@security.com">
-                        
-                        <h3>Emergency Contacts</h3>
-                        <input type="tel" placeholder="Police Number">
-                        <input type="tel" placeholder="Firefighter Number">
-                                    <input type="tel" placeholder="Ambulance Number">
-                        
-                        <button class="save-profile-btn" onclick="saveProfile()">Save Profile</button>
-                        <button class="back-btn" onclick="showSection('connected-cams')">Back to Dashboard</button>
-                    </div>
-                </section>
-            </div>
+      </form>
+      <form id="register-form" hidden>
+        <label for="register-username">Username</label>
+        <input id="register-username" name="username" autocomplete="username" required minlength="3">
+        <label for="register-email">Email</label>
+        <input id="register-email" name="email" type="email" autocomplete="email" required>
+        <label for="register-password">Password</label>
+        <input id="register-password" name="password" type="password" autocomplete="new-password" required>
+        <p class="muted">Use at least 8 characters with uppercase, lowercase, a number, and a special character.</p>
+        <p class="error" id="register-error" role="alert"></p>
+        <div class="actions">
+          <button type="submit">Create account</button>
+          <button type="button" class="secondary" id="show-login">Back to sign in</button>
         </div>
-    </div>
+      </form>
+    </section>
 
-    <script>
-        // Login function
-        function login() {
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            
-            if (username && password) {
-                document.getElementById('login-page').style.display = 'none';
-                document.getElementById('dashboard').style.display = 'block';
-            } else {
-                alert('Please enter both username and password');
-            }
-        }
+    <section id="dashboard" hidden>
+      <header class="header">
+        <div>
+          <h1>Home Camera Monitor</h1>
+          <p class="muted" id="welcome"></p>
+        </div>
+        <button type="button" class="secondary" id="logout">Sign out</button>
+      </header>
 
-        // Google Login
-        function loginWithGoogle() {
-            google.accounts.id.initialize({
-                client_id: '663908154600-ona5houul2fjs5lp0gqpm7ovehdmuvbp.apps.googleusercontent.com',
-                callback: handleGoogleLogin
-            });
-            google.accounts.id.prompt();
-        }
+      <div class="grid">
+        <section class="panel">
+          <h2>Add a camera</h2>
+          <p class="notice">Add more than one browser webcam or RTSP/IP camera. Experimental fire/smoke and person detection sends reduced frames to this app's server every 3 seconds. Frames are processed in memory and not stored. Remote hosting sends frames off-device. Person detection cannot identify a person or determine intent. Alerts can be wrong or missed; this is not a certified alarm or security system. No emergency calls are placed.</p>
+          <label for="camera-name">Camera name</label>
+          <input id="camera-name" value="Home webcam" maxlength="80">
+          <label for="camera-source-type">Camera source</label>
+          <select id="camera-source-type">
+            <option value="browser_webcam">Webcam connected to this browser</option>
+            <option value="network_camera">RTSP/IP network camera</option>
+          </select>
+          <div id="browser-camera-options">
+            <label for="camera-device">Webcam device</label>
+            <select id="camera-device"></select>
+            <button type="button" class="secondary" id="refresh-cameras">Refresh webcams</button>
+          </div>
+          <div id="network-camera-options" hidden>
+            <label for="camera-stream-url">RTSP camera URL</label>
+            <input id="camera-stream-url" type="password" placeholder="rtsp://192.168.1.20:554/stream1" autocomplete="off">
+            <p class="muted">Use a private-network camera URL. The URL and any credentials it contains are held in memory only, not saved in the database.</p>
+          </div>
+          <div class="detection-toggles">
+            <button type="button" class="detection-toggle" id="motion-detection-enabled" aria-pressed="true">Motion: On</button>
+            <button type="button" class="detection-toggle" id="fire-detection-enabled" aria-pressed="true">Fire/smoke: On</button>
+            <button type="button" class="detection-toggle" id="person-detection-enabled" aria-pressed="true">Person detection: On</button>
+          </div>
+          <button type="button" id="add-camera">Add and monitor camera</button>
+          <p class="error" id="camera-error" role="alert"></p>
+        </section>
 
-        function handleGoogleLogin(response) {
-            console.log('Google login successful:', response);
-            document.getElementById('login-page').style.display = 'none';
-            document.getElementById('dashboard').style.display = 'block';
-        }
+        <section class="panel">
+          <h2>Monitored cameras</h2>
+          <div id="camera-list"><p class="muted">No camera sessions yet.</p></div>
+          <h2>System status</h2>
+          <p id="system-status" class="muted">Loading…</p>
+        </section>
+      </div>
 
-        // Show section
-        function showSection(section) {
-            document.getElementById('connected-cams-section').style.display = 'none';
-            document.getElementById('alert-history-section').style.display = 'none';
-            document.getElementById('profile-section').style.display = 'none';
-            
-            if (section === 'connected-cams') {
-                document.getElementById('connected-cams-section').style.display = 'block';
-                document.querySelector('.top-bar h1').textContent = 'Connected Cams';
-            } else if (section === 'alert-history') {
-                document.getElementById('alert-history-section').style.display = 'block';
-                document.querySelector('.top-bar h1').textContent = 'Alert History';
-            }
-            
-            // Update active sidebar link
-            document.querySelectorAll('.sidebar nav a').forEach(link => {
-                link.classList.remove('active');
-            });
-            event.target.classList.add('active');
-        }
-
-        // Show profile
-        function showProfile() {
-            document.getElementById('connected-cams-section').style.display = 'none';
-            document.getElementById('alert-history-section').style.display = 'none';
-            document.getElementById('profile-section').style.display = 'block';
-            document.querySelector('.top-bar h1').textContent = 'Profile';
-        }
-
-        // Camera functions
-        function startMonitoring(btn) {
-            alert('Monitoring started!');
-        }
-
-        function stopMonitoring(btn) {
-            alert('Monitoring stopped!');
-        }
-
-        function deleteCamera(btn) {
-            if (confirm('Are you sure you want to delete this camera?')) {
-                btn.closest('.camera-card').remove();
-            }
-        }
-
-        // Alert functions
-        function viewAlert(btn) {
-            alert('Viewing alert details...');
-        }
-
-        function clearAlert(btn) {
-            if (confirm('Clear this alert?')) {
-                btn.closest('tr').style.opacity = '0.5';
-            }
-        }
-
-        function exportHistory() {
-            alert('Exporting alert history...');
-        }
-
-        // Settings functions
-        function toggleNotifications() {
-            alert('Notifications toggled!');
-        }
-
-        function toggleTheme() {
-            alert('Theme toggled!');
-        }
-
-        function showScanInterval() {
-            alert('Scan interval settings...');
-        }
-
-        // Profile function
-        function saveProfile() {
-            alert('Profile saved successfully!');
-        }
-
-                // Connect New Cam functions
-                function toggleConnectMenu() {
-                                const menu = document.getElementById('connect-menu');
-                                menu.classList.toggle('show');
-                            }
-
-                function connectWithWiFi() {
-                                alert('Connecting camera with WiFi...');
-                                // Add your WiFi connection logic here
-                            }
-
-                function connectWithBluetooth() {
-                                alert('Connecting camera with Bluetooth...');
-                                // Add your Bluetooth connection logic here
-                            }
-
-                function connectWithApp() {
-                                alert('Opening Cam App connection...');
-                                // Add your Cam App connection logic here
-                            }
-    </script>
+      <section class="panel" style="margin-top: 18px">
+        <div class="header">
+          <div>
+            <h2>Camera alerts</h2>
+            <p class="muted">Motion, advisory fire/smoke, and person-detection alerts are stored locally in the app database.</p>
+          </div>
+          <button type="button" class="secondary" id="refresh-events">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Event</th><th>Level</th><th>Camera</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="event-list"><tr><td colspan="6" class="muted">No events recorded.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="/static/app.js"></script>
 </body>
 </html>

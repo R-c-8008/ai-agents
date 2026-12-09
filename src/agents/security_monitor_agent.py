@@ -41,7 +41,9 @@ class SecurityMonitorAgent(BaseAgent):
         task_lower = task.lower()
         
         try:
-            if "monitor" in task_lower:
+            if "status" in task_lower:
+                return self._get_monitoring_status()
+            elif "monitor" in task_lower:
                 return self._start_monitoring(**kwargs)
             elif "detect" in task_lower or "analyze" in task_lower:
                 return self._analyze_threat(**kwargs)
@@ -49,8 +51,6 @@ class SecurityMonitorAgent(BaseAgent):
                 return self._send_alert(**kwargs)
             elif "emergency" in task_lower or "call" in task_lower:
                 return self._initiate_emergency_call(**kwargs)
-            elif "status" in task_lower:
-                return self._get_monitoring_status()
             else:
                 return {
                     "status": "success",

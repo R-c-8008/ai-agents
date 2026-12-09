@@ -65,8 +65,8 @@
       </div>
       <span id="loginError" class="error"></span>
       <button type="submit">Login</button>
-      <button type="button" class="forgot" onclick="showForgot()">Forgot password?</button>
-      <button type="button" class="switch" onclick="showRegister()">New user? Register</button>
+      <button type="button" class="forgot" id="forgotLink">Forgot password?</button>
+      <button type="button" class="switch" id="showRegisterLink">New user? Register</button>
     </form>
     <form id="registerForm" style="display:none">
       <div>
@@ -83,7 +83,7 @@
       </div>
       <span id="regError" class="error"></span>
       <button type="submit">Register</button>
-      <button type="button" class="switch" onclick="showLogin()">Already have an account? Login</button>
+      <button type="button" class="switch" id="registerToLoginLink">Already have an account? Login</button>
     </form>
     <form id="forgotForm" style="display:none">
       <div>
@@ -92,35 +92,44 @@
       </div>
       <span id="forgotError" class="error"></span>
       <button type="submit">Send Reset Link</button>
-      <button type="button" class="switch" onclick="showLogin()">Back to Login</button>
+      <button type="button" class="switch" id="forgotToLoginLink">Back to Login</button>
     </form>
   </div>
 
   <script>
-    const loginForm = document.getElementById('loginForm');
-    const registerForm = document.getElementById('registerForm');
-    const forgotForm = document.getElementById('forgotForm');
-    const formTitle = document.getElementById('formTitle');
-    function showRegister() {
-      loginForm.style.display = 'none';
-      registerForm.style.display = 'flex';
-      forgotForm.style.display = 'none';
-      formTitle.innerText = 'Register';
-    }
-    function showLogin() {
-      loginForm.style.display = 'flex';
-      registerForm.style.display = 'none';
-      forgotForm.style.display = 'none';
-      formTitle.innerText = 'Login';
-    }
-    function showForgot() {
-      loginForm.style.display = 'none';
-      registerForm.style.display = 'none';
-      forgotForm.style.display = 'flex';
-      formTitle.innerText = 'Password Reset';
-    }
+    document.addEventListener('DOMContentLoaded', function() {
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const forgotForm = document.getElementById('forgotForm');
+      const formTitle = document.getElementById('formTitle');
 
-    loginForm.addEventListener('submit', function(e) {
+      function showRegister() {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'flex';
+        forgotForm.style.display = 'none';
+        formTitle.innerText = 'Register';
+      }
+
+      function showLogin() {
+        loginForm.style.display = 'flex';
+        registerForm.style.display = 'none';
+        forgotForm.style.display = 'none';
+        formTitle.innerText = 'Login';
+      }
+
+      function showForgot() {
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'none';
+        forgotForm.style.display = 'flex';
+        formTitle.innerText = 'Password Reset';
+      }
+
+      document.getElementById('forgotLink').addEventListener('click', showForgot);
+      document.getElementById('showRegisterLink').addEventListener('click', showRegister);
+      document.getElementById('registerToLoginLink').addEventListener('click', showLogin);
+      document.getElementById('forgotToLoginLink').addEventListener('click', showLogin);
+
+      loginForm.addEventListener('submit', function(e) {
       e.preventDefault();
       document.getElementById('loginError').innerText = '';
       const username = document.getElementById('login-username').value.trim();
@@ -140,9 +149,9 @@
       document.getElementById('loginError').innerText = '';
       // TODO: integrate real authentication here
       alert('Logged in as ' + username);
-    });
+      });
 
-    registerForm.addEventListener('submit', function(e) {
+      registerForm.addEventListener('submit', function(e) {
       e.preventDefault();
       document.getElementById('regError').innerText = '';
       const username = document.getElementById('reg-username').value.trim();
@@ -166,9 +175,9 @@
       }
       // TODO: integrate real registration here
       alert('Registered as ' + username + ' (' + email + ')');
-    });
+      });
 
-    forgotForm.addEventListener('submit', function(e) {
+      forgotForm.addEventListener('submit', function(e) {
       e.preventDefault();
       document.getElementById('forgotError').innerText = '';
       const email = document.getElementById('forgot-email').value.trim();
@@ -182,6 +191,7 @@
       }
       // TODO: integrate reset link functionality
       alert('Password reset link sent to ' + email);
+      });
     });
   </script>
 </body>

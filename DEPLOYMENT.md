@@ -4,7 +4,7 @@ This guide provides step-by-step instructions to deploy `ai-agents` in various e
 
 ---
 
-## 1. Local Deployment (Flask API + Web App)
+## 1. Local Deployment (Home Camera Monitor)
 
 ### Prerequisites
 - Python 3.8+
@@ -22,16 +22,24 @@ python -m venv venv
 source venv/bin/activate # Linux/Mac
 venv\Scripts\activate   # Windows
 ```
-3. Install dependencies:
+3. Install the web app dependencies:
     ```sh
-pip install -r requirements.txt
+pip install -r web-app/requirements-web.txt
+pip install -r web-app/requirements-fire.txt
+pip install -r web-app/requirements-network-cameras.txt
 ```
-4. Set environment variables (see section 5).
-5. Run the Flask API:
+4. Set a local secret key. In PowerShell:
     ```sh
-flask run
+$env:SECRET_KEY = "replace-with-a-long-random-secret"
 ```
-6. Access the web app at `http://localhost:5000`
+   On Linux/macOS, use `export SECRET_KEY=replace-with-a-long-random-secret`.
+5. Start the app from the repository root:
+    ```sh
+python web-app/api.py
+```
+6. Open `http://127.0.0.1:5000`, create an account, and allow browser camera access. Camera permissions require localhost or HTTPS.
+
+The app can monitor multiple browser webcams and RTSP/IP cameras concurrently (up to eight). Install `web-app/requirements-network-cameras.txt` to enable RTSP capture. RTSP URLs must point to private/local network cameras and are held in memory only, not persisted; add them again after closing/reloading the browser or restarting the server. Browser camera streams also need to be re-added after a page reload. Detection frames are sent to the app server every 3 seconds and processed in memory. Remote hosting sends camera frames off-device. Fire/person alerts are advisory and not a certified alarm/security system. The app does not call emergency services.
 
 ---
 

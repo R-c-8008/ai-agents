@@ -6,10 +6,27 @@ AI Agents Project - Intelligent agents for various automation tasks
 
 This project provides a framework for creating and managing AI agents that can automate various tasks. The system includes a base agent architecture and specialized agents for different automation needs.
 
+## Run the Home Camera Monitor
+
+The web app can monitor up to eight browser webcams and RTSP/IP cameras concurrently. For network cameras, install `web-app/requirements-network-cameras.txt`; add a camera using its RTSP URL on a private/local network. URLs and credentials are held in memory only, not saved in SQLite. Fire/smoke and person detection are experimental and advisory; person detection does not identify people or intent. Reduced frames are sent to the app server every 3 seconds and processed in memory, not stored. Remote hosting sends frames off-device. This is not a certified alarm or security system and can miss or falsely detect events.
+
+```powershell
+python -m pip install -r web-app/requirements-web.txt
+python -m pip install -r web-app/requirements-fire.txt
+python -m pip install -r web-app/requirements-network-cameras.txt
+$env:SECRET_KEY = "replace-with-a-long-random-secret"
+python web-app\api.py
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000), create an account, and allow camera access. Browser camera access requires `localhost` or HTTPS. The app creates `web-app/users.db` on first run; keep this file private because it contains account data and event history. Network camera URLs must point to a private/local network. Browser streams stop if you reload the page; add them again after reload. Network streams also stop when the browser page closes, and URLs are not persisted, so re-add RTSP cameras afterward.
+
+The pretrained weights download on the first fire-detection request (~20 MB) from the pinned [model repository](https://huggingface.co/SalahALHaismawi/yolov26-fire-detection/tree/a15cd847ddd587e16ca1c77ae21bd6a352c972ef) and are verified by SHA-256 before loading. The model card lists MIT weights and CC BY 4.0 training data; the Ultralytics runtime is AGPL-3.0, so review licensing before distributing the app. Fire alerts are advisory only. The app does not place phone calls or contact emergency services.
+
 ## Features
 
 - 🤖 Base agent framework with extensible architecture
 - 🔄 Task Automation Agent for repetitive workflows
+- 📷 Concurrent browser-webcam and RTSP/IP camera monitoring (up to 8 cameras)
 - 📊 Task tracking and history
 - ✅ Comprehensive test coverage
 - 🚀 Easy to extend with new agent types
